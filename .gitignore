@@ -1,0 +1,22 @@
+﻿# Environment & Secret Files (Keep .env.example so teammates have the template)
+.env
+.env.*
+!.env.example
+
+# Node.js Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+npm-debug.log*
+
+# Python Virtual Environments & Cache (ai_service)
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
