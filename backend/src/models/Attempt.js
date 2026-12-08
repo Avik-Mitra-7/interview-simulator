@@ -25,6 +25,11 @@ const attemptSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    interviewMode: {
+      type: String,
+      enum: ['text', 'voice', 'video'],
+      default: 'text',
+    },
     answerText: {
       type: String,
       required: [true, 'Answer text is required'],
@@ -51,6 +56,14 @@ const attemptSchema = new mongoose.Schema(
     features: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
+    },
+    rubric: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
+    learningPlan: {
+      type: [String],
+      default: [],
     },
     predictedLevel: {
       type: String,

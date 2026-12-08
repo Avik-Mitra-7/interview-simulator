@@ -7,6 +7,12 @@ import { env } from '../config/env.js';
 import { generateDynamicQuestions, normalizeDifficulty } from '../services/questionGenerator.js';
 
 const LEARNING_RATE_ALPHA = 0.20;
+const VALID_MODES = ['text', 'voice', 'video'];
+
+const normalizeMode = (mode) => {
+  const cleaned = String(mode || 'text').trim().toLowerCase();
+  return VALID_MODES.includes(cleaned) ? cleaned : 'text';
+};
 
 const computeProficiencyLevel = (score) => {
   if (score < 0.4) return 'weak';
@@ -19,7 +25,12 @@ const computeProficiencyLevel = (score) => {
 // @route   POST /api/interviews/start
 export const startSession = async (req, res) => {
   try {
-    const { targetSkills, difficulty = 3, questionsPerSkill = 3 } = req.body;
+    const {
+      targetSkills,
+      difficulty = 3,
+      questionsPerSkill = 3,
+      interviewMode = 'text',
+    } = req.body;
     const candidateId = req.user.id;
 
     if (!Array.isArray(targetSkills) || targetSkills.length === 0) {
@@ -27,8 +38,11 @@ export const startSession = async (req, res) => {
     }
 
     const numericDifficulty = normalizeDifficulty(difficulty);
+    const sessionMode = normalizeMode(interviewMode);
     const countPerSkill = Math.min(10, Math.max(1, Number(questionsPerSkill) || 3));
-    const normalizedSkills = [...new Set(targetSkills.map((s) => String(s).trim().toLowerCase()).filter(Boolean))];
+    const normalizedSkills = [
+      ...new Set(targetSkills.map((s) => String(s).trim().toLowerCase()).filter(Boolean)),
+    ];
 
     let collectedQuestions = [];
 
@@ -74,6 +88,7 @@ export const startSession = async (req, res) => {
     const session = await InterviewSession.create({
       candidate: candidateId,
       status: 'active',
+      interviewMode: sessionMode,
       targetSkills: normalizedSkills,
       maxQuestions: collectedQuestions.length,
       questionsAsked: collectedQuestions.map((q) => q._id),
@@ -92,6 +107,7 @@ export const startSession = async (req, res) => {
     return res.status(201).json({
       sessionId: session._id,
       status: session.status,
+      interviewMode: session.interviewMode,
       difficulty: numericDifficulty,
       targetSkills: session.targetSkills,
       questions: sanitizedQuestions,
@@ -112,15 +128,17 @@ export const submitEvaluation = async (req, res) => {
     const {
       sessionId,
       questionId,
+      answer,
       answerText,
       candidateAnswer,
       timeTakenSec = 0,
       responseTimeSeconds,
+      interviewMode,
       speechWpm = 0,
       eyeContactRatio = 0,
     } = req.body;
 
-    const finalAnswer = (answerText ?? candidateAnswer ?? '').trim();
+    const finalAnswer = (answerText ?? candidateAnswer ?? answer ?? '').trim();
     const finalTimeSec = Number(timeTakenSec || responseTimeSeconds || 0);
     const candidateId = req.user.id;
 
@@ -141,11 +159,15 @@ export const submitEvaluation = async (req, res) => {
       return res.status(404).json({ status: 'error', message: 'Question not found' });
     }
 
+    const activeMode = normalizeMode(interviewMode || session.interviewMode);
+
     let similarityScore = 0;
     let compositeScore = 0;
     let matchedConcepts = [];
     let missingConcepts = [];
     let feedback = '';
+    let rubric = [];
+    let learningPlan = [];
 
     if (env.devMockAi) {
       const answerLower = finalAnswer.toLowerCase();
@@ -174,10 +196,13 @@ export const submitEvaluation = async (req, res) => {
           candidate_answer: finalAnswer,
           expected_rubric: question.idealAnswer,
           key_concepts: question.keywords,
+          skill: question.skill,
+          interview_mode: activeMode,
+          time_taken_sec: finalTimeSec,
           speech_wpm: Number(speechWpm),
           eye_contact_ratio: Number(eyeContactRatio),
         },
-        { timeout: 15000 }
+        { timeout: 20000 }
       );
 
       similarityScore = Number(data.semantic_score ?? 0);
@@ -185,16 +210,23 @@ export const submitEvaluation = async (req, res) => {
       matchedConcepts = data.matched_concepts || [];
       missingConcepts = data.missing_concepts || [];
       feedback = data.ai_feedback || '';
+      rubric = Array.isArray(data.rubric) ? data.rubric : [];
+      learningPlan = Array.isArray(data.learning_plan)
+        ? data.learning_plan
+        : Array.isArray(data.learningPlan)
+          ? data.learningPlan
+          : [];
     }
 
     const predictedLevel = computeProficiencyLevel(compositeScore);
 
-    // 1. Save Attempt document
+    // 1. Save Attempt document with interviewMode, rubric & learningPlan
     const attempt = await Attempt.create({
       candidate: candidateId,
       session: sessionId,
       question: questionId,
       skill: question.skill,
+      interviewMode: activeMode,
       answerText: finalAnswer,
       timeTakenSec: finalTimeSec,
       similarityScore,
@@ -205,13 +237,16 @@ export const submitEvaluation = async (req, res) => {
         matchedConcepts,
         missingConcepts,
       },
+      rubric,
+      learningPlan,
       predictedLevel,
       feedback,
       evaluationStatus: 'evaluated',
     });
 
-    // 2. Attach Attempt to InterviewSession
+    // 2. Attach Attempt to InterviewSession & sync active interviewMode
     await InterviewSession.findByIdAndUpdate(sessionId, {
+      $set: { interviewMode: activeMode },
       $addToSet: { attempts: attempt._id, questionsAsked: question._id },
     });
 
@@ -255,13 +290,18 @@ export const submitEvaluation = async (req, res) => {
     return res.status(200).json({
       attemptId: attempt._id,
       skill: question.skill,
+      interviewMode: attempt.interviewMode,
       evaluation: {
         similarityScore: attempt.similarityScore,
         score: attempt.score,
+        updatedMastery: updatedSkillState.mastery,
         predictedLevel: attempt.predictedLevel,
+        coveredConcepts: matchedConcepts,
         matchedConcepts,
         missingConcepts,
         feedback: attempt.feedback,
+        ...(rubric.length > 0 ? { rubric } : {}),
+        ...(learningPlan.length > 0 ? { learningPlan } : {}),
       },
       skillState: {
         skill: updatedSkillState.skill,
@@ -281,7 +321,7 @@ export const submitEvaluation = async (req, res) => {
   }
 };
 
-// @desc    Complete an interview session and populate summary metrics
+// @desc    Complete an interview session and populate summary metrics + skillGaps
 // @route   POST /api/interviews/:sessionId/complete
 export const completeSession = async (req, res) => {
   try {
@@ -298,6 +338,7 @@ export const completeSession = async (req, res) => {
     let avgScore = 0;
     let strongestSkill = '';
     let weakestSkill = '';
+    let skillGaps = [];
 
     if (attempts.length > 0) {
       avgScore = Number(
@@ -305,12 +346,19 @@ export const completeSession = async (req, res) => {
       );
 
       const skillTotals = {};
+      const gapSet = new Set();
+
       for (const att of attempts) {
         if (!skillTotals[att.skill]) {
           skillTotals[att.skill] = { total: 0, count: 0 };
         }
         skillTotals[att.skill].total += att.score || 0;
         skillTotals[att.skill].count += 1;
+
+        const missed = att.features?.missingConcepts || [];
+        for (const concept of missed) {
+          gapSet.add(concept);
+        }
       }
 
       const rankedSkills = Object.entries(skillTotals)
@@ -319,19 +367,24 @@ export const completeSession = async (req, res) => {
 
       strongestSkill = rankedSkills[0]?.skill || '';
       weakestSkill = rankedSkills[rankedSkills.length - 1]?.skill || '';
+      skillGaps = Array.from(gapSet);
     }
 
     session.status = 'completed';
     session.endedAt = new Date();
-    session.summary = { avgScore, strongestSkill, weakestSkill };
+    session.summary = { avgScore, strongestSkill, weakestSkill, skillGaps };
     await session.save();
 
     return res.status(200).json({
       sessionId: session._id,
       status: session.status,
+      interviewMode: session.interviewMode,
       endedAt: session.endedAt,
       totalQuestionsAnswered: attempts.length,
-      summary: session.summary,
+      summary: {
+        ...session.summary.toObject(),
+        averageScore: Math.round(avgScore * 100),
+      },
     });
   } catch (error) {
     return res.status(500).json({

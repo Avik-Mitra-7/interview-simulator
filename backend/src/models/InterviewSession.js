@@ -13,6 +13,11 @@ const interviewSessionSchema = new mongoose.Schema(
       enum: ['active', 'completed', 'abandoned'],
       default: 'active',
     },
+    interviewMode: {
+      type: String,
+      enum: ['text', 'voice', 'video'],
+      default: 'text',
+    },
     // skills the candidate chose to focus on; empty means all skills
     targetSkills: {
       type: [String],
@@ -40,6 +45,7 @@ const interviewSessionSchema = new mongoose.Schema(
       avgScore: { type: Number, default: 0 },
       strongestSkill: { type: String, default: '' },
       weakestSkill: { type: String, default: '' },
+      skillGaps: { type: [String], default: [] },
     },
     startedAt: {
       type: Date,
