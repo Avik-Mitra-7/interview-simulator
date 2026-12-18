@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Sparkles,
   Plus,
   X,
   Layers,
@@ -78,24 +77,24 @@ const INTERVIEW_MODES = [
     id: 'voice',
     label: 'Voice-Only Mode',
     badge: 'TTS + Mic STT',
-    desc: 'AI reads questions aloud; speak your answer via microphone.',
+    desc: 'Questions are read aloud; speak your answer via microphone.',
     icon: Mic,
   },
   {
     id: 'video',
     label: 'Audio + Video Mode',
     badge: 'Webcam + Mic',
-    desc: 'Full simulated video interview with live camera feed & voice.',
+    desc: 'Full simulated video interview with live camera feed and voice.',
     icon: Video,
   },
 ];
 
 const DIFFICULTY_META = {
-  1: { label: 'Level 1 • Foundations', desc: 'Syntax, definitions, and core concepts' },
-  2: { label: 'Level 2 • Junior Dev', desc: 'Practical usage and standard workflows' },
-  3: { label: 'Level 3 • Mid-Level Engineer', desc: 'Debugging, optimization, and model trade-offs' },
-  4: { label: 'Level 4 • Senior Engineer', desc: 'Concurrency, scalability, and deep internals' },
-  5: { label: 'Level 5 • Architect', desc: 'Distributed trade-offs and edge-case resilience' },
+  1: { label: 'Level 1 — Foundations', desc: 'Syntax, definitions, and core concepts' },
+  2: { label: 'Level 2 — Junior Dev', desc: 'Practical usage and standard workflows' },
+  3: { label: 'Level 3 — Mid-Level Engineer', desc: 'Debugging, optimization, and model trade-offs' },
+  4: { label: 'Level 4 — Senior Engineer', desc: 'Concurrency, scalability, and deep internals' },
+  5: { label: 'Level 5 — Architect', desc: 'Distributed trade-offs and edge-case resilience' },
 };
 
 export default function InterviewSetup({ onSessionStarted }) {
@@ -163,25 +162,21 @@ export default function InterviewSetup({ onSessionStarted }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* Header */}
-      <div className="mb-7">
-        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300 mb-3">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Configure Adaptive Multimodal Session</span>
-        </div>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">
-          Build Your AI Technical Interview
+      {/* Page Header */}
+      <div className="mb-8 border-b border-slate-200 pb-5 dark:border-zinc-800">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+          Configure Technical Interview
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Select an interview mode (Text, Voice, or Audio + Video), pick your domain preset, and calibrate difficulty.
+        <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+          Choose your response format, select target domains, and set question depth before starting.
         </p>
       </div>
 
       {/* 1. Interview Mode Selector */}
-      <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-          1. Choose Interview Mode
-        </p>
+      <div className="mb-8">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          1. Interview Mode
+        </h2>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           {INTERVIEW_MODES.map((mode) => {
             const Icon = mode.icon;
@@ -191,33 +186,39 @@ export default function InterviewSetup({ onSessionStarted }) {
                 key={mode.id}
                 type="button"
                 onClick={() => setInterviewMode(mode.id)}
-                className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
                   active
-                    ? 'border-indigo-500 bg-indigo-600/15 shadow-lg shadow-indigo-500/15 ring-1 ring-indigo-400'
-                    : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900'
+                    ? 'border-blue-600 bg-blue-50/60 dark:border-blue-500 dark:bg-blue-950/30'
+                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="mb-3 flex items-center justify-between">
                   <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                      active ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300'
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                      active
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                       active
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400'
+                        ? 'border-blue-200 bg-blue-100/80 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400'
                     }`}
                   >
                     {mode.badge}
                   </span>
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white">{mode.label}</p>
-                  <p className="text-xs text-slate-400 mt-1">{mode.desc}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    {mode.label}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
+                    {mode.desc}
+                  </p>
                 </div>
               </button>
             );
@@ -226,10 +227,10 @@ export default function InterviewSetup({ onSessionStarted }) {
       </div>
 
       {/* 2. Quick Subject Presets */}
-      <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-          2. Subject & Role Presets
-        </p>
+      <div className="mb-8">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          2. Domain Presets
+        </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ROLE_PRESETS.map((preset) => {
             const Icon = preset.icon;
@@ -238,15 +239,17 @@ export default function InterviewSetup({ onSessionStarted }) {
                 key={preset.title}
                 type="button"
                 onClick={() => applyPreset(preset)}
-                className="group flex items-start gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-left transition hover:border-indigo-500/50 hover:bg-slate-900"
+                className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-blue-500 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-blue-500"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:bg-zinc-800 dark:text-zinc-300">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">{preset.title}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
-                    {preset.skills.join(' • ')}
+                  <p className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                    {preset.title}
+                  </p>
+                  <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                    {preset.skills.join(', ')}
                   </p>
                 </div>
               </button>
@@ -258,18 +261,20 @@ export default function InterviewSetup({ onSessionStarted }) {
       {/* 3. Skills & Calibration Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Skill Selection Panel */}
-        <div className="lg:col-span-7 rounded-3xl border border-slate-800 bg-slate-900/70 p-6 backdrop-blur-xl">
-          <div className="flex items-center justify-between mb-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-7">
+          <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-base font-semibold text-white">3. Focus Topics</h2>
+              <Layers className="h-4 w-4 text-slate-600 dark:text-zinc-400" />
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                3. Focus Topics
+              </h2>
             </div>
-            <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-indigo-300">
+            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
               {selectedSkills.length} selected
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-5">
+          <div className="mb-5 flex flex-wrap gap-2">
             {AVAILABLE_SKILLS.map((skill) => {
               const active = selectedSkills.includes(skill);
               return (
@@ -277,10 +282,10 @@ export default function InterviewSetup({ onSessionStarted }) {
                   key={skill}
                   type="button"
                   onClick={() => toggleSkill(skill)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25 ring-1 ring-indigo-400'
-                      : 'border border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:text-white'
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800'
                   }`}
                 >
                   {skill}
@@ -295,11 +300,11 @@ export default function InterviewSetup({ onSessionStarted }) {
               placeholder="Add custom topic (e.g., K-Means Clustering, Neural Networks, Docker)..."
               value={customSkill}
               onChange={(e) => setCustomSkill(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-500"
+              className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none transition-colors focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-blue-500"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add</span>
@@ -307,19 +312,22 @@ export default function InterviewSetup({ onSessionStarted }) {
           </form>
 
           {selectedSkills.length > 0 && (
-            <div className="mt-5 border-t border-slate-800/80 pt-4">
-              <p className="text-[11px] font-medium text-slate-400 mb-2">Active Topic Queue:</p>
+            <div className="mt-5 border-t border-slate-200 pt-4 dark:border-zinc-800">
+              <p className="mb-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Active Topic Queue:
+              </p>
               <div className="flex flex-wrap gap-1.5">
                 {selectedSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-200"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300"
                   >
                     {skill}
                     <button
                       type="button"
                       onClick={() => toggleSkill(skill)}
-                      className="text-indigo-400 hover:text-white"
+                      aria-label={`Remove ${skill}`}
+                      className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-zinc-100"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -331,24 +339,26 @@ export default function InterviewSetup({ onSessionStarted }) {
         </div>
 
         {/* Calibration & Launch Panel */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/70 p-6 backdrop-blur-xl space-y-6">
+        <div className="flex flex-col justify-between space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-5">
           <div className="space-y-6">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Gauge className="h-4 w-4 text-emerald-400" />
-                <h2 className="text-base font-semibold text-white">4. Target Difficulty</h2>
+              <div className="mb-3 flex items-center gap-2">
+                <Gauge className="h-4 w-4 text-slate-600 dark:text-zinc-400" />
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                  4. Target Difficulty
+                </h2>
               </div>
 
-              <div className="grid grid-cols-5 gap-2 mb-3">
+              <div className="mb-3 grid grid-cols-5 gap-2">
                 {[1, 2, 3, 4, 5].map((lvl) => (
                   <button
                     key={lvl}
                     type="button"
                     onClick={() => setDifficulty(lvl)}
-                    className={`rounded-xl py-2.5 text-sm font-bold transition ${
+                    className={`rounded-lg py-2 font-mono text-sm font-semibold transition-colors ${
                       difficulty === lvl
-                        ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25'
-                        : 'border border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+                        ? 'bg-blue-600 text-white'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
                     }`}
                   >
                     {lvl}
@@ -356,18 +366,22 @@ export default function InterviewSetup({ onSessionStarted }) {
                 ))}
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                <p className="text-xs font-semibold text-emerald-400">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                   {DIFFICULTY_META[difficulty].label}
                 </p>
-                <p className="text-xs text-slate-400 mt-0.5">{DIFFICULTY_META[difficulty].desc}</p>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-zinc-400">
+                  {DIFFICULTY_META[difficulty].desc}
+                </p>
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-semibold text-white">5. Questions Per Topic</label>
-                <span className="text-xs font-bold text-indigo-400">
+              <div className="mb-2 flex items-center justify-between">
+                <label className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                  5. Questions Per Topic
+                </label>
+                <span className="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
                   {questionsPerSkill} {questionsPerSkill === 1 ? 'question' : 'questions'}
                 </span>
               </div>
@@ -377,10 +391,10 @@ export default function InterviewSetup({ onSessionStarted }) {
                     key={count}
                     type="button"
                     onClick={() => setQuestionsPerSkill(count)}
-                    className={`rounded-xl py-2 text-xs font-semibold transition ${
+                    className={`rounded-lg py-2 text-xs font-medium transition-colors ${
                       questionsPerSkill === count
-                        ? 'bg-indigo-600 text-white'
-                        : 'border border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+                        ? 'bg-blue-600 text-white'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
                     }`}
                   >
                     {count} / topic
@@ -390,19 +404,23 @@ export default function InterviewSetup({ onSessionStarted }) {
             </div>
           </div>
 
-          <div className="border-t border-slate-800 pt-5 space-y-3.5">
+          <div className="space-y-3.5 border-t border-slate-200 pt-5 dark:border-zinc-800">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">Selected Mode</span>
-              <span className="font-bold text-indigo-300 uppercase">{interviewMode}</span>
+              <span className="text-slate-500 dark:text-zinc-400">Selected Mode</span>
+              <span className="font-mono font-semibold uppercase text-slate-900 dark:text-zinc-100">
+                {interviewMode}
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">Total Interview Questions</span>
-              <span className="font-bold text-white text-sm">{totalQuestions} Questions</span>
+              <span className="text-slate-500 dark:text-zinc-400">Total Questions</span>
+              <span className="font-mono text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                {totalQuestions} Questions
+              </span>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <span>{error}</span>
               </div>
             )}
@@ -411,10 +429,10 @@ export default function InterviewSetup({ onSessionStarted }) {
               type="button"
               onClick={handleStart}
               disabled={loading || selectedSkills.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               <Play className="h-4 w-4 fill-current" />
-              <span>{loading ? 'Generating Questions...' : 'Start Live Interview'}</span>
+              <span>{loading ? 'Preparing Session...' : 'Start Interview'}</span>
             </button>
           </div>
         </div>

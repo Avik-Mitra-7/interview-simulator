@@ -10,7 +10,6 @@ import {
   Send,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
   ArrowRight,
   Award,
   BookOpen,
@@ -62,7 +61,9 @@ export default function InterviewRoom({
   session,
   onComplete,
   onSessionCompleted,
+  onViewAnalytics,
   onCancel,
+  onExitSession,
 }) {
   const questions = session?.questions || [];
   const sessionId = session?._id || session?.sessionId || session?.id;
@@ -379,8 +380,15 @@ export default function InterviewRoom({
   };
 
   const handleFinishAndNavigate = () => {
-    if (onComplete) onComplete();
+    if (onViewAnalytics) onViewAnalytics();
+    else if (onComplete) onComplete();
     else if (onSessionCompleted) onSessionCompleted();
+  };
+
+  const handleExit = () => {
+    stopSpeaking();
+    if (onExitSession) onExitSession();
+    else if (onCancel) onCancel();
   };
 
   const handleKeyDown = (e) => {
@@ -399,49 +407,57 @@ export default function InterviewRoom({
   if (completedSummary) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-8 backdrop-blur-xl shadow-2xl space-y-7">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-4">
-              <Award className="h-7 w-7" />
+        <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-col items-center border-b border-slate-200 pb-6 text-center dark:border-zinc-800">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400">
+              <Award className="h-6 w-6" />
             </div>
-            <h2 className="text-2xl font-bold text-white">Interview Session Completed</h2>
-            <p className="text-sm text-slate-400 mt-1">
-              Your telemetry, skill mastery curves, and concept gaps have been saved to MongoDB.
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-zinc-100">
+              Interview Session Completed
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+              Your telemetry, skill mastery curves, and concept gaps have been recorded.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-center">
-              <p className="text-xs text-slate-400">Session Average</p>
-              <p className="text-3xl font-extrabold text-emerald-400 mt-1">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-zinc-800 dark:bg-zinc-950">
+              <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Session Average
+              </p>
+              <p className="mt-1 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {completedSummary.averageScore}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-center">
-              <p className="text-xs text-slate-400">Questions Evaluated</p>
-              <p className="text-3xl font-extrabold text-white mt-1">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-zinc-800 dark:bg-zinc-950">
+              <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Questions Evaluated
+              </p>
+              <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-zinc-100">
                 {completedSummary.answeredCount} / {completedSummary.totalQuestions}
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-center">
-              <p className="text-xs text-slate-400">Detected Skill Gaps</p>
-              <p className="text-3xl font-extrabold text-amber-400 mt-1">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-zinc-800 dark:bg-zinc-950">
+              <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Detected Skill Gaps
+              </p>
+              <p className="mt-1 font-mono text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {completedSummary.skillGaps.length}
               </p>
             </div>
           </div>
 
-          {/* Personalized Learning Plan Summary */}
-          <div className="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-5">
-            <div className="flex items-center gap-2 text-indigo-300 font-semibold text-sm mb-3">
-              <BookOpen className="h-4 w-4" />
-              <span>AI Personalized Learning Plan</span>
+          {/* Personalized Study Plan Summary */}
+          <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-5 dark:border-blue-900/60 dark:bg-blue-950/30">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-blue-900 dark:text-blue-200">
+              <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <span>Recommended Study Plan</span>
             </div>
             {completedSummary.skillGaps.length > 0 ? (
-              <ul className="space-y-2 text-xs text-slate-200">
+              <ul className="space-y-2 text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
                 {completedSummary.skillGaps.map((gap, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-indigo-400 shrink-0" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
                     <span>
                       Focus Area <strong>{gap}</strong>: Review core definitions, architectural trade-offs, and solve 2 targeted practice prompts.
                     </span>
@@ -449,20 +465,20 @@ export default function InterviewRoom({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-emerald-300">
-                Strong coverage across all tested topics! Increase target difficulty by +1 tier in your next session.
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                Strong coverage across all tested topics. Consider increasing target difficulty by +1 tier in your next session.
               </p>
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
             <button
               type="button"
               onClick={handleFinishAndNavigate}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:hover:bg-blue-500"
             >
               <BarChart3 className="h-4 w-4" />
-              <span>Inspect Updated Skill Radar</span>
+              <span>View Updated Skill Progress</span>
             </button>
           </div>
         </div>
@@ -471,20 +487,20 @@ export default function InterviewRoom({
   }
 
   return (
-    <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 space-y-4">
+    <div className="mx-auto max-w-[1600px] space-y-4 px-4 py-5 sm:px-6">
       {/* Top Session Bar + Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3 backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <span className="rounded-lg bg-indigo-600/20 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-300">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300">
             Question {currentIndex + 1} of {questions.length}
           </span>
-          <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-            {questionSkill} • L{questionDifficulty}
+          <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            {questionSkill} · Level {questionDifficulty}
           </span>
         </div>
 
         {/* Live Mode Switcher */}
-        <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-zinc-800 dark:bg-zinc-950">
           {[
             { id: 'text', label: 'Text', icon: MessageSquareText },
             { id: 'voice', label: 'Voice', icon: Mic },
@@ -497,10 +513,10 @@ export default function InterviewRoom({
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -511,15 +527,15 @@ export default function InterviewRoom({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-mono font-semibold text-slate-200">
-            <Clock className="h-3.5 w-3.5 text-indigo-400" />
+          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+            <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
             <span>{formatTime(elapsedSec)}</span>
           </div>
-          {onCancel && (
+          {(onExitSession || onCancel) && (
             <button
               type="button"
-              onClick={onCancel}
-              className="text-xs font-medium text-slate-400 hover:text-rose-400"
+              onClick={handleExit}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
             >
               Exit
             </button>
@@ -530,40 +546,40 @@ export default function InterviewRoom({
       {/* Main Split Layout: 65% Left Video Stage + 35% Right Question & Answer Stack */}
       <div
         className={`grid grid-cols-1 gap-5 ${
-          mode === 'video' ? 'lg:grid-cols-[1.86fr_1fr] items-stretch' : ''
+          mode === 'video' ? 'items-stretch lg:grid-cols-[1.86fr_1fr]' : ''
         }`}
       >
-        {/* Left Column (65%): Large Live Video Stage */}
+        {/* Left Column (65%): Live Video Stage */}
         {mode === 'video' && (
-          <div className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 shadow-2xl">
-            <div className="relative flex-1 min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] bg-slate-950">
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="relative min-h-[340px] flex-1 bg-zinc-950 sm:min-h-[440px] lg:min-h-[540px]">
               {cameraEnabled && !cameraError ? (
                 <video
                   ref={videoRef}
                   autoPlay
                   muted
                   playsInline
-                  className="h-full w-full object-cover scale-x-[-1]"
+                  className="h-full w-full scale-x-[-1] object-cover"
                 />
               ) : (
                 <div className="flex h-full min-h-[340px] flex-col items-center justify-center p-6 text-center">
-                  <VideoOff className="h-10 w-10 text-slate-600 mb-2.5" />
-                  <p className="text-sm text-slate-400 max-w-sm">
+                  <VideoOff className="mb-2.5 h-9 w-9 text-zinc-500" />
+                  <p className="max-w-sm text-sm text-zinc-400">
                     {cameraError || 'Camera paused — click the camera button to resume feed'}
                   </p>
                 </div>
               )}
 
               {/* Live REC Overlay */}
-              <div className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-slate-950/80 px-3 py-1.5 text-xs font-bold text-rose-400 border border-rose-500/30 backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
-                <span>REC • {formatTime(elapsedSec)}</span>
+              <div className="absolute top-4 left-4 flex items-center gap-2 rounded-md border border-rose-500/40 bg-zinc-950/85 px-2.5 py-1 font-mono text-xs font-semibold text-rose-400">
+                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                <span>REC · {formatTime(elapsedSec)}</span>
               </div>
 
-              {/* Live Speech Status Pill on Video */}
+              {/* Live Speech Status Pill */}
               {isListening && (
-                <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-rose-600/90 px-3 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur">
-                  <Radio className="h-3.5 w-3.5 animate-ping" />
+                <div className="absolute top-4 right-4 flex items-center gap-2 rounded-md bg-rose-600 px-3 py-1 text-xs font-semibold text-white">
+                  <Radio className="h-3.5 w-3.5" />
                   <span>Listening...</span>
                 </div>
               )}
@@ -572,26 +588,26 @@ export default function InterviewRoom({
               <button
                 type="button"
                 onClick={() => setCameraEnabled((prev) => !prev)}
-                className="absolute bottom-4 right-4 rounded-xl bg-slate-950/85 p-2.5 text-slate-200 border border-slate-700 hover:bg-slate-800 transition"
+                className="absolute bottom-4 right-4 rounded-lg border border-zinc-700 bg-zinc-900/90 p-2.5 text-zinc-200 transition-colors hover:bg-zinc-800"
                 title={cameraEnabled ? 'Turn Camera Off' : 'Turn Camera On'}
               >
                 {cameraEnabled ? (
-                  <Video className="h-5 w-5 text-emerald-400" />
+                  <Video className="h-4 w-4 text-emerald-400" />
                 ) : (
-                  <VideoOff className="h-5 w-5 text-rose-400" />
+                  <VideoOff className="h-4 w-4 text-rose-400" />
                 )}
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-900/95 px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex items-center gap-2 text-xs">
-                <span className="font-semibold text-slate-200">Video Stream:</span>
-                <span className="font-semibold text-emerald-400">
-                  {cameraEnabled && !cameraError ? 'Active (HD Local Feed)' : 'Standby'}
+                <span className="font-medium text-slate-600 dark:text-zinc-400">Video Stream:</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  {cameraEnabled && !cameraError ? 'Active (Local Feed)' : 'Standby'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
-                Phase 2 CV Engine Ready (Facial Expression & Gesture Confidence)
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                Local browser capture · No video stored on server
               </p>
             </div>
           </div>
@@ -600,25 +616,25 @@ export default function InterviewRoom({
         {/* Right / Main Column (35% in Video Mode, 100% in Text/Voice): Question Prompt + Response Box */}
         <div className="flex flex-col justify-between gap-4">
           {/* Question Card with TTS Controls */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-xl shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
-                AI Interviewer Prompt
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Interviewer Prompt
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => (isSpeaking ? stopSpeaking() : speakQuestion(questionText))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   {isSpeaking ? (
                     <>
-                      <VolumeX className="h-3.5 w-3.5 text-rose-400" />
+                      <VolumeX className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                       <span>Stop</span>
                     </>
                   ) : (
                     <>
-                      <Volume2 className="h-3.5 w-3.5 text-indigo-400" />
+                      <Volume2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       <span>Read Aloud</span>
                     </>
                   )}
@@ -626,10 +642,10 @@ export default function InterviewRoom({
                 <button
                   type="button"
                   onClick={() => setAutoSpeak((prev) => !prev)}
-                  className={`rounded-xl px-2 py-1 text-[11px] font-semibold border ${
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                     autoSpeak
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-800 bg-slate-950 text-slate-500'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400'
                   }`}
                 >
                   Auto-TTS: {autoSpeak ? 'ON' : 'OFF'}
@@ -638,7 +654,7 @@ export default function InterviewRoom({
             </div>
 
             <h2
-              className={`font-bold text-white leading-snug ${
+              className={`font-semibold leading-snug text-slate-900 dark:text-zinc-100 ${
                 mode === 'video' ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
               }`}
             >
@@ -647,23 +663,23 @@ export default function InterviewRoom({
           </div>
 
           {/* Candidate Response Box (Supports Both Mic STT & Typing) */}
-          <div className="flex flex-1 flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-xl shadow-xl space-y-3.5">
+          <div className="flex flex-1 flex-col justify-between space-y-3.5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Your Technical Response
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Your Response
                 </span>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   {speechSupported && (
                     <button
                       type="button"
                       disabled={!!evaluation}
                       onClick={toggleMicrophone}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         isListening
-                          ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/30 animate-pulse'
-                          : 'border border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-600 hover:text-white'
+                          ? 'bg-rose-600 text-white'
+                          : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white'
                       } disabled:opacity-40`}
                     >
                       {isListening ? (
@@ -680,13 +696,15 @@ export default function InterviewRoom({
                     </button>
                   )}
 
-                  <span className="text-[11px] text-slate-500">{wordCount} words</span>
+                  <span className="font-mono text-xs text-slate-500 dark:text-zinc-400">
+                    {wordCount} words
+                  </span>
                 </div>
               </div>
 
               {isListening && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-                  <Radio className="h-3.5 w-3.5 text-rose-400 animate-ping shrink-0" />
+                <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                  <Radio className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>Microphone live — speak clearly to transcribe below.</span>
                 </div>
               )}
@@ -705,14 +723,14 @@ export default function InterviewRoom({
                     ? 'Type your structured technical explanation, complexity analysis, and architectural trade-offs...'
                     : 'Click "Speak (STT)" above to answer with your voice, or type/edit your response here...'
                 }
-                className="w-full rounded-2xl border border-slate-800 bg-slate-950/90 p-3.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 disabled:opacity-75 leading-relaxed"
+                className="w-full rounded-lg border border-slate-300 bg-white p-3.5 text-sm leading-relaxed text-slate-900 placeholder-slate-400 outline-none transition-colors focus:border-blue-600 disabled:opacity-75 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-blue-500"
               />
             </div>
 
             <div className="space-y-3">
               {error && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+                <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>{error}</span>
                 </div>
               )}
@@ -722,10 +740,10 @@ export default function InterviewRoom({
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting || !wordCount}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:hover:bg-blue-500"
                 >
                   <Send className="h-4 w-4" />
-                  <span>{submitting ? 'Evaluating with AI...' : 'Submit for AI Evaluation'}</span>
+                  <span>{submitting ? 'Evaluating Response...' : 'Submit Response'}</span>
                 </button>
               )}
             </div>
@@ -733,42 +751,46 @@ export default function InterviewRoom({
         </div>
       </div>
 
-      {/* AI Evaluation, 6-Parameter Rubric & Learning Plan Drawer */}
+      {/* Evaluation, 6-Parameter Rubric & Study Plan Drawer */}
       {evaluation && (
-        <div className="rounded-3xl border border-emerald-500/30 bg-slate-900/90 p-6 backdrop-blur-xl shadow-2xl space-y-6">
+        <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           {/* Header Row */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-zinc-800">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                <Sparkles className="h-5 w-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">AI Evaluation & Telemetry</h3>
-                <p className="text-xs text-slate-400">
-                  Answered in {formatTime(evaluation.timeTakenSec)} • Mode: {mode.toUpperCase()}
+                <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                  Evaluation & Telemetry
+                </h3>
+                <p className="font-mono text-xs text-slate-500 dark:text-zinc-400">
+                  Answered in {formatTime(evaluation.timeTakenSec)} · Mode: {mode.toUpperCase()}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               {evaluation.skillMastery !== null && (
-                <span className="rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-3 py-1.5 text-xs font-bold text-indigo-300">
+                <span className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 font-mono text-xs font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300">
                   Skill Mastery: {evaluation.skillMastery}%
                 </span>
               )}
-              <span className="rounded-xl bg-amber-500/20 border border-amber-500/40 px-3.5 py-1.5 text-sm font-extrabold text-amber-300">
-                {evaluation.score}%
+              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 font-mono text-sm font-bold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                Score: {evaluation.score}%
               </span>
             </div>
           </div>
 
           {/* Feedback Text */}
-          <p className="text-sm text-slate-200 leading-relaxed">{evaluation.feedback}</p>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
+            {evaluation.feedback}
+          </p>
 
           {/* Covered vs Missing Concepts */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mb-2.5">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Covered Concepts</span>
               </div>
@@ -777,75 +799,83 @@ export default function InterviewRoom({
                   evaluation.coveredConcepts.map((c, idx) => (
                     <span
                       key={idx}
-                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300"
+                      className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                     >
                       {c}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-slate-500">None detected</span>
+                  <span className="text-xs text-slate-500 dark:text-zinc-500">None detected</span>
                 )}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400 mb-2.5">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="h-4 w-4" />
-                <span>Skill Gaps (Key Concepts to Add)</span>
+                <span>Skill Gaps (Concepts to Add)</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {evaluation.missingConcepts.length > 0 ? (
                   evaluation.missingConcepts.map((c, idx) => (
                     <span
                       key={idx}
-                      className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300"
+                      className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300"
                     >
                       {c}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-emerald-400">All key concepts covered!</span>
+                  <span className="text-xs text-emerald-700 dark:text-emerald-400">
+                    All key concepts covered!
+                  </span>
                 )}
               </div>
             </div>
           </div>
 
           {/* 6-Parameter Weighted Rubric */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Weighted Evaluation Rubric Breakdown
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+              Weighted Evaluation Rubric
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {evaluation.rubric.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-800/80 bg-slate-900/80 p-3"
+                  className="rounded-lg border border-slate-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-medium text-slate-300">{item.label}</span>
-                    <span className="text-[10px] font-bold text-indigo-400">{item.weight}</span>
+                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-700 dark:text-zinc-300">
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                      {item.weight}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400"
+                        className="h-full rounded-full bg-blue-600 dark:bg-blue-500"
                         style={{ width: `${item.score}%` }}
                       />
                     </div>
-                    <span className="text-xs font-bold text-white">{item.score}%</span>
+                    <span className="font-mono text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                      {item.score}%
+                    </span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Actionable Learning Plan */}
-          <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/10 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-indigo-300 mb-2">
-              <BookOpen className="h-4 w-4" />
-              <span>Recommended Learning Plan for This Question</span>
+          {/* Actionable Study Plan */}
+          <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/30">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-900 dark:text-blue-200">
+              <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <span>Recommended Study Plan</span>
             </div>
-            <ul className="space-y-1.5 text-xs text-slate-200">
+            <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
               {evaluation.learningPlan.map((step, i) => (
                 <li key={i}>• {step}</li>
               ))}
@@ -858,7 +888,7 @@ export default function InterviewRoom({
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:hover:bg-blue-500"
               >
                 <span>Next Question ({currentIndex + 2} of {questions.length})</span>
                 <ArrowRight className="h-4 w-4" />
@@ -868,7 +898,7 @@ export default function InterviewRoom({
                 type="button"
                 onClick={handleCompleteSession}
                 disabled={completing}
-                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-500"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 dark:hover:bg-emerald-500"
               >
                 <span>
                   {completing ? 'Saving Telemetry...' : 'Complete Session & View Summary'}

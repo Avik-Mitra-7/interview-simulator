@@ -25,6 +25,19 @@ export default function AnalyticsDashboard({ onStartNew }) {
   const [radar, setRadar] = useState({ labels: [], masteryScores: [], confidenceFactors: [] });
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  // Sync Chart.js colors whenever ThemeToggle updates the <html> class
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDark(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   const fetchAnalytics = async () => {
     setLoading(true);
@@ -77,17 +90,17 @@ export default function AnalyticsDashboard({ onStartNew }) {
       {
         label: 'Mastery Score (%)',
         data: radar.masteryScores,
-        backgroundColor: 'rgba(99, 102, 241, 0.25)',
-        borderColor: 'rgba(129, 140, 248, 1)',
-        pointBackgroundColor: 'rgba(129, 140, 248, 1)',
+        backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(37, 99, 235, 0.14)',
+        borderColor: isDark ? '#3b82f6' : '#2563eb',
+        pointBackgroundColor: isDark ? '#3b82f6' : '#2563eb',
         borderWidth: 2,
       },
       {
         label: 'Confidence Factor (%)',
         data: radar.confidenceFactors,
-        backgroundColor: 'rgba(16, 185, 129, 0.18)',
-        borderColor: 'rgba(52, 211, 153, 1)',
-        pointBackgroundColor: 'rgba(52, 211, 153, 1)',
+        backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(5, 150, 105, 0.12)',
+        borderColor: isDark ? '#10b981' : '#059669',
+        pointBackgroundColor: isDark ? '#10b981' : '#059669',
         borderWidth: 2,
       },
     ],
@@ -102,18 +115,28 @@ export default function AnalyticsDashboard({ onStartNew }) {
         max: 100,
         ticks: {
           stepSize: 25,
-          color: '#64748b',
+          color: isDark ? '#71717a' : '#64748b',
           backdropColor: 'transparent',
-          font: { size: 10 },
+          font: { size: 10, family: 'JetBrains Mono, monospace' },
         },
-        grid: { color: 'rgba(51, 65, 85, 0.5)' },
-        angleLines: { color: 'rgba(51, 65, 85, 0.5)' },
-        pointLabels: { color: '#e2e8f0', font: { size: 12, weight: '600' } },
+        grid: {
+          color: isDark ? 'rgba(63, 63, 70, 0.6)' : 'rgba(203, 213, 225, 0.7)',
+        },
+        angleLines: {
+          color: isDark ? 'rgba(63, 63, 70, 0.6)' : 'rgba(203, 213, 225, 0.7)',
+        },
+        pointLabels: {
+          color: isDark ? '#e4e4e7' : '#1e293b',
+          font: { size: 11, weight: '600', family: 'Inter, sans-serif' },
+        },
       },
     },
     plugins: {
       legend: {
-        labels: { color: '#cbd5e1', font: { size: 12 } },
+        labels: {
+          color: isDark ? '#d4d4d8' : '#334155',
+          font: { size: 12, family: 'Inter, sans-serif' },
+        },
       },
     },
   };
@@ -121,24 +144,27 @@ export default function AnalyticsDashboard({ onStartNew }) {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <RefreshCw className="h-6 w-6 animate-spin text-indigo-400" />
+        <RefreshCw className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 dark:border-zinc-800">
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">Skill Mastery & Telemetry</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Real-time exponential moving mastery across every evaluated domain.
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+            Skill Mastery & Telemetry
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+            Moving mastery averages and confidence tracking across evaluated technical domains.
           </p>
         </div>
         <button
+          type="button"
           onClick={onStartNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:hover:bg-blue-500"
         >
           <Play className="h-4 w-4 fill-current" />
           <span>New Practice Session</span>
@@ -147,77 +173,96 @@ export default function AnalyticsDashboard({ onStartNew }) {
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-2 flex items-center justify-between text-slate-500 dark:text-zinc-400">
             <span className="text-xs font-medium">Evaluated Skills</span>
-            <Layers className="h-4 w-4 text-indigo-400" />
+            <Layers className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
-          <p className="text-3xl font-extrabold text-white">{radar.labels.length}</p>
+          <p className="font-mono text-2xl font-bold text-slate-900 dark:text-zinc-100">
+            {radar.labels.length}
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-2 flex items-center justify-between text-slate-500 dark:text-zinc-400">
             <span className="text-xs font-medium">Average Mastery</span>
-            <TrendingUp className="h-4 w-4 text-emerald-400" />
+            <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="text-3xl font-extrabold text-emerald-400">{avgMastery}%</p>
+          <p className="font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            {avgMastery}%
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-2 flex items-center justify-between text-slate-500 dark:text-zinc-400">
             <span className="text-xs font-medium">Strongest Domain</span>
-            <Award className="h-4 w-4 text-amber-400" />
+            <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <p className="text-xl font-bold text-white truncate mt-1">{topSkill}</p>
+          <p className="mt-1 truncate text-lg font-semibold text-slate-900 dark:text-zinc-100">
+            {topSkill}
+          </p>
         </div>
       </div>
 
       {!hasData ? (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/60 p-12 text-center">
-          <p className="text-base font-semibold text-white">No telemetry recorded yet</p>
-          <p className="text-xs text-slate-400 mt-1 mb-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <p className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+            No telemetry recorded yet
+          </p>
+          <p className="mt-1 mb-5 text-xs text-slate-500 dark:text-zinc-400">
             Complete your first mock interview session to populate your Skill Mastery Radar.
           </p>
           <button
+            type="button"
             onClick={onStartNew}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:hover:bg-blue-500"
           >
             <Play className="h-4 w-4" />
-            <span>Launch First Interview</span>
+            <span>Start First Interview</span>
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Radar Chart */}
-          <div className="lg:col-span-6 rounded-3xl border border-slate-800 bg-slate-900/75 p-6 backdrop-blur-xl">
-            <h2 className="text-base font-bold text-white mb-4">Skill Radar Profile</h2>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-6">
+            <h2 className="mb-4 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Skill Radar Profile
+            </h2>
             <div className="h-80">
               <Radar data={chartData} options={chartOptions} />
             </div>
           </div>
 
           {/* Skill Breakdown Bars */}
-          <div className="lg:col-span-6 rounded-3xl border border-slate-800 bg-slate-900/75 p-6 backdrop-blur-xl space-y-4">
-            <h2 className="text-base font-bold text-white mb-2">Domain Mastery Breakdown</h2>
-            <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+          <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-6">
+            <h2 className="mb-2 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Domain Mastery Breakdown
+            </h2>
+            <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
               {radar.labels.map((skill, idx) => {
                 const mastery = radar.masteryScores[idx] || 0;
                 const confidence = radar.confidenceFactors[idx] || 0;
                 return (
                   <div
                     key={skill}
-                    className="rounded-2xl border border-slate-800/90 bg-slate-950/70 p-4"
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950"
                   >
-                    <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-semibold text-white">{skill}</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-emerald-400">Confidence: {confidence}%</span>
-                        <span className="font-bold text-indigo-300">Mastery: {mastery}%</span>
+                    <div className="mb-2 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-900 dark:text-zinc-100">
+                        {skill}
+                      </span>
+                      <div className="flex items-center gap-3 font-mono">
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          Confidence: {confidence}%
+                        </span>
+                        <span className="font-semibold text-blue-600 dark:text-blue-400">
+                          Mastery: {mastery}%
+                        </span>
                       </div>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500"
+                        className="h-full rounded-full bg-blue-600 transition-all duration-300 dark:bg-blue-500"
                         style={{ width: `${mastery}%` }}
                       />
                     </div>
@@ -231,12 +276,14 @@ export default function AnalyticsDashboard({ onStartNew }) {
 
       {/* Recent Attempts Log */}
       {history.length > 0 && (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 backdrop-blur-xl">
-          <div className="flex items-center gap-2 mb-4">
-            <History className="h-4 w-4 text-indigo-400" />
-            <h2 className="text-base font-bold text-white">Recent Evaluation History</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-4 flex items-center gap-2">
+            <History className="h-4 w-4 text-slate-600 dark:text-zinc-400" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Recent Evaluation History
+            </h2>
           </div>
-          <div className="divide-y divide-slate-800/80">
+          <div className="divide-y divide-slate-200 dark:divide-zinc-800">
             {history.slice(0, 10).map((item, idx) => {
               const score =
                 item.score !== undefined
@@ -245,24 +292,24 @@ export default function AnalyticsDashboard({ onStartNew }) {
                     : Math.round(item.score)
                   : null;
               return (
-                <div key={item._id || idx} className="flex items-center justify-between py-3.5 gap-4">
+                <div key={item._id || idx} className="flex items-center justify-between gap-4 py-3.5">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-200 truncate">
+                    <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
                       {item.questionId?.text || item.questionText || item.skill || 'Evaluated Response'}
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {item.skill || item.questionId?.skill || 'Technical'} •{' '}
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                      {item.skill || item.questionId?.skill || 'Technical'} ·{' '}
                       {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Recent'}
                     </p>
                   </div>
                   {score !== null && (
                     <span
-                      className={`shrink-0 rounded-xl px-3 py-1 text-xs font-bold ${
+                      className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
                         score >= 70
-                          ? 'bg-emerald-500/15 text-emerald-400'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400'
                           : score >= 40
-                          ? 'bg-amber-500/15 text-amber-300'
-                          : 'bg-rose-500/15 text-rose-300'
+                          ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300'
+                          : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-400'
                       }`}
                     >
                       {score}%

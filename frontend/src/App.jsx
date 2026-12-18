@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { BrainCircuit } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import AuthPage from './components/AuthPage';
@@ -14,11 +13,11 @@ function MainApp() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 animate-pulse">
-          <BrainCircuit className="h-6 w-6 text-white" />
-        </div>
-        <p className="text-xs font-medium text-slate-400">Initializing SkillPulse Studio...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600 dark:border-zinc-700 dark:border-t-blue-500" />
+        <p className="text-sm font-medium text-slate-600 dark:text-zinc-400">
+          Loading workspace...
+        </p>
       </div>
     );
   }
@@ -28,7 +27,7 @@ function MainApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
